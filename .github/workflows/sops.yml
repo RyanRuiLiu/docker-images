@@ -1,0 +1,36 @@
+name: sops
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'sops/**'
+      - '.github/workflows/sops.yml'
+  pull_request:
+    paths:
+      - 'sops/**'
+      - '.github/workflows/sops.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docker:
+    permissions:
+      contents: read
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@d323561f4e81810819c2bead813b660253a31e55
+    with:
+      image_name: sops
+      context: ./sops
+      dockerfile: ./sops/Dockerfile
+      tags: |
+        type=ref,event=branch
+    secrets:
+      ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+      ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+      ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
+      ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}

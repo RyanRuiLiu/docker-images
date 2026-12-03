@@ -40,4 +40,4 @@
 | Secret | 说明 |
 | --- | --- |
 | `ACR_REGISTRY` / `ACR_NAMESPACE` / `ACR_USERNAME` / `ACR_PASSWORD` | ACR 公网端点、命名空间与凭据 |
-| `WEBHOOK_SECRET` | 调用服务器同步钩子的 HMAC 密钥，与 infra 侧一致 |
+| `DEPLOY_WEBHOOK_SECRET` | 调用服务器同步钩子的 HMAC 密钥，与 infra 侧一致 |

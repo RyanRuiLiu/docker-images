@@ -19,7 +19,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       caddy: ${{ steps.filter.outputs.caddy }}
-      litestream: ${{ steps.filter.outputs.litestream }}
       sops: ${{ steps.filter.outputs.sops }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -32,25 +31,20 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            files="caddy-cloudflare litestream sops"
+            files="caddy-cloudflare sops"
           else
             files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
           fi
           caddy=false
-          litestream=false
           sops=false
           if printf '%s\n' "$files" | grep -qE '^(caddy-cloudflare/|\.github/workflows/docker-images\.yml$)'; then
             caddy=true
-          fi
-          if printf '%s\n' "$files" | grep -qE '^(litestream/|\.github/workflows/docker-images\.yml$)'; then
-            litestream=true
           fi
           if printf '%s\n' "$files" | grep -qE '^(sops/|\.github/workflows/docker-images\.yml$)'; then
             sops=true
           fi
           {
             echo "caddy=$caddy"
-            echo "litestream=$litestream"
             echo "sops=$sops"
           } >> "$GITHUB_OUTPUT"
 
@@ -64,24 +58,6 @@ jobs:
       image_name: caddy-cloudflare
       context: ./caddy-cloudflare
       dockerfile: ./caddy-cloudflare/Dockerfile
-      tags: |
-        type=ref,event=branch
-    secrets:
-      ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
-      ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
-      ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
-      ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}
-
-  litestream:
-    needs: changes
-    if: needs.changes.outputs.litestream == 'true'
-    permissions:
-      contents: read
-    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@main
-    with:
-      image_name: litestream
-      context: ./litestream
-      dockerfile: ./litestream/Dockerfile
       tags: |
         type=ref,event=branch
     secrets:
@@ -123,20 +99,8 @@ jobs:
     secrets:
       DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
 
-  notify-litestream:
-    needs: litestream
-    if: needs.litestream.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    concurrency:
-      group: deploy-status-panel
-      cancel-in-progress: false
-    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
-    with:
-      hook: deploy-status-panel
-    secrets:
-      DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
-
   gate:
-    needs: [changes, caddy-cloudflare, litestream, sops]
+    needs: [changes, caddy-cloudflare, sops]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -145,11 +109,10 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CADDY: ${{ needs.caddy-cloudflare.result }}
-          LITESTREAM: ${{ needs.litestream.result }}
           SOPS: ${{ needs.sops.result }}
         run: |
           set -euo pipefail
-          for result in "$CHANGES" "$CADDY" "$LITESTREAM" "$SOPS"; do
+          for result in "$CHANGES" "$CADDY" "$SOPS"; do
             case "$result" in
               success|skipped) ;;
               *)

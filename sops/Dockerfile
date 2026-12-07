@@ -1,4 +1,4 @@
-FROM alpine:3.24.4 AS download
+FROM alpine:3.25.0 AS download
 ARG SOPS_VERSION=3.13.3
 ARG TARGETARCH
 WORKDIR /tmp

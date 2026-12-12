@@ -89,13 +89,13 @@ jobs:
     needs: caddy-cloudflare
     if: needs.caddy-cloudflare.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     concurrency:
-      group: sync-infra
+      group: sync-caddy
       cancel-in-progress: false
     uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
     with:
-      hook: sync-infra
+      hook: sync-caddy
       digest: ${{ needs.caddy-cloudflare.outputs.digest }}
-      status-hook: sync-status
+      status-hook: caddy-status
       timeout-seconds: 60
       verify-url: https://ryanliu.cn/
     secrets:

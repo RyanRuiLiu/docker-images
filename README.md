@@ -22,7 +22,7 @@
 - 触发：`push` 到 main 且改动镜像目录或工作流文件；`pull_request` 只构建，不推送。
 - 标签：只推送 `main`，不产生版本与 sha 标签；ACR 个人版不支持自动清理。
 - 发布：ACR；服务器与应用通过 VPC 端点引用。
-- 自动化：`caddy-cloudflare` 构建成功后调用 `/hooks/sync-infra`，并轮询状态。
+- 自动化：`caddy-cloudflare` 构建成功后以提交 SHA 与镜像 digest 调用 `/hooks/sync-infra`，并轮询状态。
 
 ## 版本维护
 

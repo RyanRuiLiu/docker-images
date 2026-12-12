@@ -93,6 +93,7 @@ jobs:
     uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
     with:
       hook: sync-infra
+      digest: ${{ needs.caddy-cloudflare.outputs.digest }}
       status-hook: sync-status
       timeout-seconds: 60
       verify-url: https://ryanliu.cn/

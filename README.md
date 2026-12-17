@@ -27,9 +27,9 @@
 ## 版本维护
 
 - 版本以各 `Dockerfile` 为准，本文件不记录具体版本号。
-- `FROM` 镜像标签由 Dependabot 更新；合并后自动构建并发布 `main`。
+- `FROM` 镜像由 Dependabot 更新；合并后自动构建并发布 `main`。手动升版需同步更新 tag 与 digest。
 - `SOPS_VERSION` 与 `caddy-dns/cloudflare` 插件版本不在 Dependabot 覆盖范围，需人工定期核对。
-- 镜像只发布 `main`；通过 OCI revision 标签与镜像 digest 追溯构建来源。
+- 镜像只发布 `main`；通过镜像内的 OCI revision 标签（构建提交 SHA）与镜像 digest 追溯构建来源。
 
 ## 配置
 

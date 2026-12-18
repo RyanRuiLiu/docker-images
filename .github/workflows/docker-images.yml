@@ -1,7 +1,7 @@
 name: docker-images
 
-# gate 是分支保护的 required check：每次运行都报告；PR 上取消过期运行，
-# main 上不取消——构建成功后的 notify-caddy 会调用生产同步钩子，中途取消会截断部署链。
+# gate 是分支保护的 required check，每次运行都必须上报；PR 取消过期运行，
+# main 分支不得取消。构建成功后的 notify-caddy 会调用生产同步钩子，中途取消将中断部署链路。
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -12,7 +12,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-# 顶层零权限：只有需要检出代码的 job 申请 contents: read。
+# 顶层权限为零：仅需要检出代码的 job 申请 contents: read。
 permissions: {}
 
 jobs:
@@ -65,8 +65,8 @@ jobs:
       dockerfile: ./caddy-cloudflare/Dockerfile
       tags: |
         type=ref,event=branch
-    # registry/namespace 是部署侧私有值：经 secrets 块传入，公开文件里只剩表达式，
-    # 值由仓库 secrets 持有；fork PR 拿不到 secrets 也能完成 build-only 校验。
+    # registry/namespace 为部署侧私有配置：通过 secrets 块传入，公开文件中仅保留表达式，
+    # 实际值由仓库 secrets 持有；fork PR 未配置 secrets 时仍可完成 build-only 校验。
     secrets:
       ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
       ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
@@ -91,7 +91,7 @@ jobs:
       ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
       ACR_NAMESPACE: ${{ secrets.ACR_NAMESPACE }}
 
-  # main 推送且 caddy-cloudflare 构建成功：按 SHA + digest 调平台同步钩子更新中心代理配置。
+  # main 推送且 caddy-cloudflare 构建成功：按 SHA 与 digest 调用平台同步钩子更新中心代理配置。
   notify-caddy:
     needs: caddy-cloudflare
     if: needs.caddy-cloudflare.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

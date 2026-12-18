@@ -58,7 +58,7 @@ jobs:
     if: needs.changes.outputs.caddy == 'true'
     permissions:
       contents: read
-    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@228944adf8672fe58f5824c01b6f9656b60b6a33
+    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@main
     with:
       image_name: caddy-cloudflare
       context: ./caddy-cloudflare
@@ -78,7 +78,7 @@ jobs:
     if: needs.changes.outputs.sops == 'true'
     permissions:
       contents: read
-    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@228944adf8672fe58f5824c01b6f9656b60b6a33
+    uses: RyanRuiLiu/.github/.github/workflows/docker.yml@main
     with:
       image_name: sops
       context: ./sops
@@ -98,7 +98,7 @@ jobs:
     concurrency:
       group: sync-caddy
       cancel-in-progress: false
-    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@3dcdaed748dc9d11c38aee92d7fcb5bf4dfcdea4
+    uses: RyanRuiLiu/.github/.github/workflows/deploy.yml@main
     with:
       hook: sync-caddy
       digest: ${{ needs.caddy-cloudflare.outputs.digest }}
